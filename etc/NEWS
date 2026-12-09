@@ -770,6 +770,12 @@ Admittedly, this is not quite true.  We know of the following exceptions:
   optimizations: one brings the constant factor down significantly,
   the other makes the matching algorithm linear-time.  ]
 
+** 'length<', 'length=', and 'length>' now have well-defined behavior on
+dotted and cyclic lists.  They now treat dotted lists as having lengths
+equal to their number of conses, and treat cyclic lists as having
+infinite length.  Formerly they were inconsistent in this area, and
+sometimes signaled errors.
+
 +++
 ** Support for canvas image objects.
 Canvas images support efficient updating and refreshing.  An image
@@ -863,6 +869,10 @@ result in the locale-specific collation order one might see in Dired.
 These functions convert between numbers and their Roman numeral forms.
 They were previously part of 'rst-mode' (as 'rst-arabic-to-roman' and
 'rst-roman-to-arabic'), but are now available as autoloaded functions.
+
+** The macro 'with-delayed-message' now supports temporary messages.
+If desired, it can restore the previous message after its body finishes.
+This is useful to avoid delayed messages sticking around.
 
 
 * Changes in Emacs 32.1 on Non-Free Operating Systems

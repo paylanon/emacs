@@ -216,6 +216,9 @@ The default value for 'backup-by-copying-when-privileged-mismatch'
 is increased from 200 to 999 (500 on macOS).  The new value aligns
 with the range of user ids assigned by modern sysadmin tools.
 
++++
+** In 'context-menu-mode', "`" at read-only text invokes 'context-menu-open'.
+
 
 * Editing Changes in Emacs 32.1
 
@@ -458,6 +461,18 @@ Lisp mode will now correctly parse multiple escapes as part of symbols
 and will parse dispatch reader macros as expression prefixes.  It uses a
 new function 'lisp-mode-syntax-propertize' as the value of
 'syntax-propertize-function' in Lisp mode.
+
+** SGML & HTML mode
+
+*** New option to prevent 'sgml-close-tag' from inserting optional end tags.
+When the new 'sgml-omit-optional-close-tags' customization variable is
+non-nil, 'sgml-close-tag' won't insert optional end tags such as "</p>".
+
+*** Return value of 'sgml-close-tag' now indicates whether it closed an element.
+
+*** The lists of unclosed and empty tags have been updated.
+The 'sgml-unclosed-tags' and 'sgml-empty-tags' lists now include all
+the HTML5 elements.
 
 ** Newsticker
 

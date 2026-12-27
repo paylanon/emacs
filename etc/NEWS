@@ -175,6 +175,16 @@ of the terminal emulator:
   first code point in the sequence.  In this case, it might help to set
   'tty-display-emoji-force-wide' to nil.
 
+
+---
+** Color-manipulation functions can produce either 6- or 12-letter colors
+
+The functions 'color-saturate-name', 'color-desaturate-name',
+'color-lighten-name', and 'color-darken-name' now accept an additional
+optional argument DIGITS-PER-COMPONENT, which can be used to control
+whether the returned value will have 4 hex digits per component (the
+default) or 2 digits per component.
+
 ** Faces
 
 *** New face 'header-line-emphasis'.

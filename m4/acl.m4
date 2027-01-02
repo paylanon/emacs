@@ -1,6 +1,6 @@
 # acl.m4
 # serial 41
-dnl Copyright (C) 2002, 2004-2026 Free Software Foundation, Inc.
+dnl Copyright (C) 2002, 2004-2027 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
 dnl with or without modifications, as long as this notice is preserved.
@@ -44,10 +44,12 @@ AC_DEFUN_ONCE([gl_FUNC_ACL],
              LIB_ACL=$ac_cv_search_acl_get_file
            fi
            AC_CHECK_FUNCS(
-             [acl_get_file acl_get_fd acl_set_file acl_set_fd \
+             [acl_get_file acl_get_file_at acl_get_fd \
+              acl_set_file acl_set_file_at acl_set_fd \
+              acl_delete_def_file acl_delete_def_file_at \
+              acl_extended_file acl_extended_file_at \
               acl_get_link_np \
               acl_free acl_from_mode acl_from_text \
-              acl_delete_def_file acl_extended_file \
               acl_delete_fd_np acl_delete_file_np \
               acl_copy_ext_native acl_create_entry_np \
               acl_to_short_text acl_free_text])

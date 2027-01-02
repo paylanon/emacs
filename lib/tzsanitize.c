@@ -1,5 +1,5 @@
 /* Sanitizing the TZ environment variable on native Windows.
-   Copyright (C) 2017-2026 Free Software Foundation, Inc.
+   Copyright (C) 2017-2027 Free Software Foundation, Inc.
 
    This file is free software: you can redistribute it and/or modify
    it under the terms of the GNU Lesser General Public License as
@@ -28,6 +28,11 @@
 #if !defined __MINGW32__ || defined _UCRT
 # define WIN32_LEAN_AND_MEAN  /* avoid including junk */
 # include <windows.h>
+/* Don't assume that UNICODE is not defined.  */
+# undef GetEnvironmentVariable
+# define GetEnvironmentVariable GetEnvironmentVariableA
+# undef SetEnvironmentVariable
+# define SetEnvironmentVariable SetEnvironmentVariableA
 #endif
 
 void

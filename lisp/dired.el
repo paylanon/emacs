@@ -1,6 +1,6 @@
 ;;; dired.el --- directory-browsing commands -*- lexical-binding: t -*-
 
-;; Copyright (C) 1985-1986, 1992-1997, 2000-2026 Free Software
+;; Copyright (C) 1985-1986, 1992-1997, 2000-2027 Free Software
 ;; Foundation, Inc.
 
 ;; Author: Sebastian Kremer <sk@thp.uni-koeln.de>
@@ -1622,7 +1622,25 @@ wildcards, erases the buffer, and builds the subdir-alist anew
       ;; as the subdir-alist has been built in dired-readin.
       (run-hooks 'dired-after-readin-hook))))
 
-;; Subroutines of dired-readin
+;;;; Subroutines of `dired-readin'
+
+(defun dired--readin-insert-dirname (name)
+  "Insert the line containing the NAME of the directory."
+  (let ((dir-name-point (+ (point)
+                           (eval-when-compile (length "  "))))
+	(hideable-location
+	 (and dired-hide-details-hide-absolute-location
+	      (not (string-empty-p (file-name-nondirectory name))))))
+    ;; Inserted directory name must be absolute, but keep in
+    ;; mind it may be replaced in some instances like in
+    ;; `dired-build-subdir-alist'.
+    (insert "  " name ":\n")
+    (when hideable-location
+      (put-text-property dir-name-point
+                         (+ dir-name-point
+	                    (length (file-name-directory name)))
+                         'invisible
+                         'dired-hide-details-absolute-location))))
 
 (defun dired-readin-insert ()
   ;; Insert listing for the specified dir (and maybe file list)
@@ -1635,8 +1653,10 @@ wildcards, erases the buffer, and builds the subdir-alist anew
 	    file-list nil))
     (setq dir (expand-file-name dir))
     (cond
-     ((and (equal "" (file-name-nondirectory dir))
-           (not file-list))
+     ((and (consp dired-directory) (null file-list))
+      (dired--readin-insert-dirname dir))
+     ((and (string-empty-p (file-name-nondirectory dir))
+           (null file-list))
       ;; If we are reading a whole single directory...
       (dired-insert-directory dir dired-actual-switches nil
                               (not (file-directory-p dir)) t))
@@ -1648,27 +1668,26 @@ wildcards, erases the buffer, and builds the subdir-alist anew
       ;; Else treat it as a wildcard spec
       ;; unless we have an explicit list of files.
       (dired-insert-directory dir dired-actual-switches
-                              file-list (not file-list) t)))
+                              file-list (null file-list) t)))
     ;; Every time `temporary-file-directory' is (re)displayed in Dired a
     ;; new `ls' error file is created and the Dired buffer has an entry
     ;; for it.  The file itself is deleted in `insert-directory' but its
     ;; Dired entry remains, so we remove it here.  This is not relevant
     ;; if ls-lisp emulation is used.
-    (when (files--use-insert-directory-program-p)
-      (let ((tmpbuf (dired-find-buffer-nocreate temporary-file-directory)))
-        (when tmpbuf
-          (with-current-buffer tmpbuf
-            (save-excursion
-              (without-restriction
-                (goto-char (point-min))
-                (when (search-forward
-                       (file-name-base dired--ls-error-file) nil t)
-                  ;; The call chain of `dired-remove-entry' requires
-                  ;; non-nil `dired-subdir-alist', but here it is nil,
-                  ;; so we set it.
-                  (let ((dired-subdir-alist `((,temporary-file-directory
-                                               . ,(point-min-marker)))))
-                    (dired-remove-entry dired--ls-error-file)))))))))))
+    (when-let*
+        ((_ (files--use-insert-directory-program-p))
+         (tmpbuf (dired-find-buffer-nocreate temporary-file-directory)))
+      (with-current-buffer tmpbuf
+        (save-excursion
+          (without-restriction
+            (goto-char (point-min))
+            (when (search-forward (file-name-base dired--ls-error-file)
+                                  nil t)
+              ;; The call chain of `dired-remove-entry' requires non-nil
+              ;; `dired-subdir-alist', but here it is nil, so we set it.
+              (let ((dired-subdir-alist `((,temporary-file-directory
+                                           . ,(point-min-marker)))))
+                (dired-remove-entry dired--ls-error-file)))))))))
 
 (defun dired-align-file (beg end)
   "Align the fields of a file to the ones of surrounding lines.
@@ -1930,25 +1949,10 @@ see `dired-use-ls-dired' for more details.")
 	  (when (and (or hdr wildcard)
 		     (not (and (looking-at "^  \\(.*\\):$")
 			       (file-name-absolute-p (match-string 1)))))
-            (let* ((dir-indent "  ")
-                   (dir-name (or (car-safe dir-wildcard)
-                                 (directory-file-name
-                                  (file-name-directory dir))))
-                   (dir-name-point (+ (point) (length dir-indent)))
-                   (hideable-location
-                    (and dired-hide-details-hide-absolute-location
-                         (not (string-empty-p (file-name-nondirectory
-                                               dir-name))))))
-	      ;; Inserted directory name must be absolute, but keep in
-              ;; mind it may be replaced in some instances like in
-              ;; `dired-build-subdir-alist'.
-              (insert dir-indent dir-name ":\n")
-              (when hideable-location
-                (put-text-property
-                 dir-name-point
-                 (+ dir-name-point
-                    (length (file-name-directory dir-name)))
-                 'invisible 'dired-hide-details-absolute-location)))
+	    (dired--readin-insert-dirname
+	     (or (car-safe dir-wildcard)
+		 (directory-file-name
+		  (file-name-directory dir))))
 	    (setq content-point (point)))
 	  (when wildcard
 	    ;; Insert "wildcard" line where "total" line would be for a full dir.

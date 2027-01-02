@@ -1,5 +1,5 @@
 /* Open a descriptor to a file.
-   Copyright (C) 2007-2026 Free Software Foundation, Inc.
+   Copyright (C) 2007-2027 Free Software Foundation, Inc.
 
    This file is free software: you can redistribute it and/or modify
    it under the terms of the GNU Lesser General Public License as
@@ -47,7 +47,11 @@ orig_open (const char *filename, int flags, mode_t mode)
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <unistd.h>
+#include <unistd.h> /* for close() */
+
+#if REPLACE_FCHDIR
+# include "dirinfo-impl.h"
+#endif
 
 #ifndef HAVE_WORKING_O_DIRECTORY
 # define HAVE_WORKING_O_DIRECTORY false
